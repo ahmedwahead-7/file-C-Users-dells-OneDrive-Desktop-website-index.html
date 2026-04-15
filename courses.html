@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Courses</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            transition: 0.3s;
+        }
+
+        /* 🌙 Dark Mode */
+        body.dark {
+            background: #0f172a;
+            color: rgb(237, 227, 227);
+        }
+
+        /* ☀️ Light Mode */
+        body.light {
+            background: #f1f5f9;
+            color: black;
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+        }
+
+        body.dark header {
+            background: #1e293b
+        }
+
+        body.light header {
+            background: #e2e8f0
+        }
+
+        nav a {
+            margin: 10px;
+            text-decoration: none;
+        }
+
+        body.dark nav a {
+            color: white
+        }
+
+        body.light nav a {
+            color: black
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px
+        }
+
+        .card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        body.dark .card {
+            background: #223a61
+        }
+
+        body.light .card {
+            background: white
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover
+        }
+
+        .card-body {
+            padding: 15px
+        }
+
+        button {
+            padding: 6px 10px;
+            margin: 3px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer
+        }
+
+        /* زرار المود */
+        .toggle {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>My Courses</h1>
+
+        <div class="toggle" onclick="toggleMode()">🌙</div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="courses.html">My Courses</a>
+            <a href="add.html">Add Course</a>
+            <a href="contact.html">Contact</a>
+        </nav>
+
+    </header>
+
+    <input type="text" id="search" placeholder="Search courses...">
+
+    <div class="container" id="container"></div>
+
+    <script>
+
+        let courses = JSON.parse(localStorage.getItem("courses")) || [];
+
+        /* 🌙☀️ MODE */
+        function toggleMode() {
+            let body = document.body;
+
+            if (body.classList.contains("dark")) {
+                body.classList.remove("dark");
+                body.classList.add("light");
+                localStorage.setItem("mode", "light");
+            } else {
+                body.classList.remove("light");
+                body.classList.add("dark");
+                localStorage.setItem("mode", "dark");
+            }
+        }
+
+        /* تحميل المود */
+        let savedMode = localStorage.getItem("mode") || "dark";
+        document.body.classList.add(savedMode);
+
+        /* 🎴 render */
+        function render() {
+
+            let searchValue = document.getElementById("search").value.toLowerCase();
+            let container = document.getElementById("container");
+
+            container.innerHTML = "";
+
+            courses
+                .filter(c =>
+                    c.name.toLowerCase().includes(searchValue) ||
+                    c.instructor.toLowerCase().includes(searchValue)
+                )
+                .forEach((c, i) => {
+
+                    container.innerHTML += `
+<div class="card">
+  <img src="${c.image}">
+  <div class="card-body">
+    <h3>${c.name}</h3>
+    <p>${c.instructor}</p>
+    <p>${c.hours} hours</p>
+
+    <button onclick="edit(${i})">Edit</button>
+    <button onclick="del(${i})">Delete</button>
+  </div>
+</div>
+`;
+
+                });
+        }
+
+        function del(i) {
+            courses.splice(i, 1);
+            localStorage.setItem("courses", JSON.stringify(courses));
+            render();
+        }
+
+        function edit(i) {
+            let c = courses[i];
+            c.name = prompt("Name", c.name) || c.name;
+            c.instructor = prompt("Instructor", c.instructor) || c.instructor;
+            c.hours = prompt("Hours", c.hours) || c.hours;
+            c.image = prompt("Image", c.image) || c.image;
+
+            localStorage.setItem("courses", JSON.stringify(courses));
+            render();
+        }
+
+        document.getElementById("search").addEventListener("input", render);
+
+        render();
+
+    </script>
+
+</body>
+
+</html>
