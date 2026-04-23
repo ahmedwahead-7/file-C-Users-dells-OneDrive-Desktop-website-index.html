@@ -1,133 +1,152 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Add Course</title>
-
-    <style>
-        body {
-            background: #17284e;
-            color: white;
-            font-family: sans-serif;
-            margin: 0
-        }
-
-        header {
-            background: #1e293b;
-            padding: 20px;
-            text-align: center
-        }
-
-        nav a {
-            color: white;
-            margin: 10px;
-            text-decoration: none
-        }
-
-        nav a:hover {
-            color: #22d3ee
-        }
-
-        form {
-            background: #1e293b;
-            padding: 25px;
-            width: 320px;
-            margin: 40px auto;
-            border-radius: 12px
-        }
-
-        input,
-        textarea {
-            width: 100%;
-            margin: 10px 0;
-            padding: 10px;
-            border: none;
-            border-radius: 8px
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background: #12d1ee;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer
-        }
-
-        button:hover {
-            opacity: 0.8
-        }
-
-        img {
-            width: 100%;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 10px;
-            margin-bottom: 10px
-        }
-    </style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب تجربة قيادة</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 
 <body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">🛞 Drive Test Request</div>
+      <nav>
+        <a href="index.html">الرئيسية</a>
+        <a href="courses.html">الموديلات</a>
+        <a href="add.html" aria-current="page">طلب تجربة قيادة</a>
+        <a href="contact.html">تواصل / تسجيل دخول</a>
+        <button class="btn" id="themeToggle" type="button"></button>
+        <button class="btn" id="layoutToggle" type="button"></button>
+      </nav>
+    </div>
+  </header>
 
-    <header>
-        <h1>Add Course</h1>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="courses.html">My Courses</a>
-            <a href="add.html">Add Course</a>
-            <a href="contact.html">Contact</a>
-        </nav>
-    </header>
+  <main>
+    <section>
+      <h1>نموذج حجز تجربة القيادة</h1>
+      <p>التحقق يتم بالكامل عبر JavaScript المخصص (وليس HTML5 required).</p>
 
-    <form id="f">
+      <form id="driveForm" novalidate>
+        <div class="form-grid">
+          <label>الاسم الكامل
+            <input name="fullName" placeholder="مثال: أحمد محمد" />
+          </label>
+          <label>رقم الهاتف
+            <input name="phone" placeholder="+201001234567" />
+          </label>
+          <label>البريد الإلكتروني
+            <input name="email" placeholder="name@email.com" />
+          </label>
+          <label>الموديل
+            <select name="model" id="modelSelect"><option value="">اختر موديل</option></select>
+          </label>
+          <label>التاريخ
+            <input type="date" name="date" />
+          </label>
+          <label>الوقت المفضل
+            <select name="time"><option>10:00</option><option>12:00</option><option>15:00</option><option>18:00</option></select>
+          </label>
+          <label class="full">ملاحظات إضافية
+            <textarea name="notes" rows="4" placeholder="أذكر أي تفاصيل مهمة"></textarea>
+          </label>
+        </div>
+        <p class="error" id="formError"></p>
+        <p class="success" id="formSuccess"></p>
+        <button class="btn primary" type="submit">إرسال الطلب</button>
+      </form>
+    </section>
 
-        <!-- صورة معاينة -->
-        <img id="preview" src="https://via.placeholder.com/300x150">
+    <section>
+      <h2>إضافة موديل مخصص (تخزين LocalStorage)</h2>
+      <form id="modelForm" novalidate>
+        <div class="form-grid">
+          <label>اسم الموديل <input name="mName" /></label>
+          <label>النوع <input name="mType" placeholder="SUV / Sedan ..." /></label>
+          <label>الوقود <input name="mFuel" placeholder="Electric / Hybrid ..." /></label>
+          <label>القوة HP <input name="mHp" /></label>
+          <label>المدى <input name="mRange" /></label>
+          <label>السعر <input name="mPrice" /></label>
+          <label class="full">رابط صورة <input name="mImg" placeholder="https://..." /></label>
+        </div>
+        <p class="error" id="modelError"></p>
+        <p class="success" id="modelSuccess"></p>
+        <button class="btn" type="submit">حفظ الموديل</button>
+      </form>
+    </section>
+  </main>
 
-        <input id="name" placeholder="Course Name" required>
-        <input id="ins" placeholder="Instructor" required>
-        <input id="h" type="number" placeholder="Hours" required>
-        <textarea id="n" placeholder="Notes"></textarea>
+  <footer><p>يتم حفظ الطلبات والموديلات محليًا داخل المتصفح.</p></footer>
 
-        <!-- 🔥 جديد -->
-        <input id="img" placeholder="Image URL">
+  <script src="app.js"></script>
+  <script>
+    const driveForm = document.getElementById("driveForm");
+    const err = document.getElementById("formError");
+    const ok = document.getElementById("formSuccess");
+    const modelSelect = document.getElementById("modelSelect");
 
-        <button>Add Course</button>
-    </form>
+    getModels().forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.name;
+      opt.textContent = `${m.name} (${m.type})`;
+      modelSelect.appendChild(opt);
+    });
 
-    <script>
+    driveForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      err.textContent = "";
+      ok.textContent = "";
 
-        // 👇 preview للصورة
-        document.getElementById("img").addEventListener("input", function () {
-            document.getElementById("preview").src = this.value || "https://via.placeholder.com/300x150";
-        });
+      const errors = validateDriveForm(driveForm);
+      if (errors.length) {
+        err.textContent = errors.join(" ");
+        return;
+      }
 
-        document.getElementById("f").onsubmit = e => {
-            e.preventDefault();
+      const data = Object.fromEntries(new FormData(driveForm).entries());
+      const all = JSON.parse(localStorage.getItem("driveRequests") || "[]");
+      all.push(data);
+      localStorage.setItem("driveRequests", JSON.stringify(all));
+      sessionStorage.setItem("lastDriveRequest", JSON.stringify(data));
 
-            let c = {
-                name: name.value,
-                instructor: ins.value,
-                hours: h.value,
-                notes: n.value,
-                image: img.value || "https://via.placeholder.com/100"
-            };
+      ok.textContent = "تم إرسال الطلب بنجاح ✅";
+      driveForm.reset();
+    });
 
-            let arr = JSON.parse(localStorage.getItem("courses")) || [];
-            arr.push(c);
+    const modelForm = document.getElementById("modelForm");
+    modelForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("modelError").textContent = "";
+      document.getElementById("modelSuccess").textContent = "";
 
-            localStorage.setItem("courses", JSON.stringify(arr));
+      const data = Object.fromEntries(new FormData(modelForm).entries());
+      if (!data.mName || !data.mType || !data.mFuel || !/^\d+$/.test(data.mHp) || !/^\d+$/.test(data.mRange) || !/^\d+$/.test(data.mPrice)) {
+        document.getElementById("modelError").textContent = "البيانات غير صحيحة. تأكد من إدخال أرقام صحيحة للقوة/المدى/السعر.";
+        return;
+      }
 
-            alert("Course Added ✅");
-            f.reset();
-            preview.src = "https://via.placeholder.com/300x150";
-        };
-
-    </script>
-
+      const custom = JSON.parse(localStorage.getItem("customModels") || "[]");
+      custom.push({
+        id: Date.now(),
+        name: data.mName,
+        type: data.mType,
+        fuel: data.mFuel,
+        hp: Number(data.mHp),
+        range: Number(data.mRange),
+        price: Number(data.mPrice),
+        img: data.mImg || "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?q=80&w=1200&auto=format&fit=crop"
+      });
+      localStorage.setItem("customModels", JSON.stringify(custom));
+      document.getElementById("modelSuccess").textContent = "تم حفظ الموديل بنجاح.";
+      modelForm.reset();
+    });
+  </script>
 </body>
 
 </html>

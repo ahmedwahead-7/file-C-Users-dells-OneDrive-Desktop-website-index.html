@@ -1,204 +1,79 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Courses</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI';
-            transition: 0.3s;
-        }
-
-        /* 🌙 Dark Mode */
-        body.dark {
-            background: #0f172a;
-            color: rgb(237, 227, 227);
-        }
-
-        /* ☀️ Light Mode */
-        body.light {
-            background: #f1f5f9;
-            color: black;
-        }
-
-        header {
-            padding: 20px;
-            text-align: center;
-        }
-
-        body.dark header {
-            background: #1e293b
-        }
-
-        body.light header {
-            background: #e2e8f0
-        }
-
-        nav a {
-            margin: 10px;
-            text-decoration: none;
-        }
-
-        body.dark nav a {
-            color: white
-        }
-
-        body.light nav a {
-            color: black
-        }
-
-        .container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            padding: 20px
-        }
-
-        .card {
-            border-radius: 15px;
-            overflow: hidden;
-            transition: 0.3s;
-        }
-
-        body.dark .card {
-            background: #223a61
-        }
-
-        body.light .card {
-            background: white
-        }
-
-        .card img {
-            width: 100%;
-            height: 150px;
-            object-fit: cover
-        }
-
-        .card-body {
-            padding: 15px
-        }
-
-        button {
-            padding: 6px 10px;
-            margin: 3px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer
-        }
-
-        /* زرار المود */
-        .toggle {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            cursor: pointer;
-            font-size: 20px;
-        }
-    </style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الموديلات والكتالوجات</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">🚘 AutoVista Catalog</div>
+      <nav>
+        <a href="index.html">الرئيسية</a>
+        <a href="courses.html" aria-current="page">الموديلات</a>
+        <a href="add.html">طلب تجربة قيادة</a>
+        <a href="contact.html">تواصل / تسجيل دخول</a>
+        <button class="btn" id="themeToggle" type="button"></button>
+        <button class="btn" id="layoutToggle" type="button"></button>
+      </nav>
+    </div>
+  </header>
 
-    <header>
-        <h1>My Courses</h1>
+  <main>
+    <section>
+      <h1>الموديلات المتاحة + تحميل الكتالوجات</h1>
+      <p>يمكنك استعراض الموديلات وحفظ الكتالوج كملف PDF (روابط تجريبية).</p>
+      <div class="controls">
+        <input id="catalogSearch" placeholder="ابحث عن موديل..." />
+        <select id="catalogType"><option value="">كل الأنواع</option><option>SUV</option><option>Sedan</option><option>Sport</option><option>Hatchback</option><option>Pickup</option></select>
+        <select id="catalogFuel"><option value="">كل الوقود</option><option>Electric</option><option>Hybrid</option><option>Petrol</option><option>Diesel</option></select>
+        <input id="catalogMax" type="number" placeholder="حد السعر" />
+      </div>
+      <div class="model-grid" id="catalogGrid"></div>
+    </section>
 
-        <div class="toggle" onclick="toggleMode()">🌙</div>
+    <section>
+      <h2>سجل طلبات القيادة المخزنة (LocalStorage)</h2>
+      <div id="requestsBox"></div>
+    </section>
+  </main>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="courses.html">My Courses</a>
-            <a href="add.html">Add Course</a>
-            <a href="contact.html">Contact</a>
-        </nav>
+  <footer><p>جميع البيانات التعليمية محفوظة محليًا داخل المتصفح.</p></footer>
 
-    </header>
+  <script src="app.js"></script>
+  <script>
+    const cSearch = document.getElementById("catalogSearch");
+    const cType = document.getElementById("catalogType");
+    const cFuel = document.getElementById("catalogFuel");
+    const cMax = document.getElementById("catalogMax");
+    const cGrid = document.getElementById("catalogGrid");
 
-    <input type="text" id="search" placeholder="Search courses...">
+    function drawCatalog() {
+      const q = cSearch.value.toLowerCase();
+      const type = cType.value;
+      const fuel = cFuel.value;
+      const max = Number(cMax.value || Infinity);
 
-    <div class="container" id="container"></div>
+      cGrid.innerHTML = "";
+      getModels().filter(m => m.name.toLowerCase().includes(q) && (!type || m.type === type) && (!fuel || m.fuel === fuel) && m.price <= max)
+      .forEach(m => {
+        cGrid.innerHTML += `<article class="model-card"><img src="${m.img}" alt="${m.name}"><div class="body"><h3>${m.name}</h3><p>${m.type} • ${m.fuel}</p><p>$${m.price.toLocaleString()}</p><a class="btn" href="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" target="_blank">📄 تحميل كتالوج</a></div></article>`;
+      });
+    }
 
-    <script>
+    [cSearch, cType, cFuel, cMax].forEach(el => el.addEventListener("input", drawCatalog));
+    drawCatalog();
 
-        let courses = JSON.parse(localStorage.getItem("courses")) || [];
-
-        /* 🌙☀️ MODE */
-        function toggleMode() {
-            let body = document.body;
-
-            if (body.classList.contains("dark")) {
-                body.classList.remove("dark");
-                body.classList.add("light");
-                localStorage.setItem("mode", "light");
-            } else {
-                body.classList.remove("light");
-                body.classList.add("dark");
-                localStorage.setItem("mode", "dark");
-            }
-        }
-
-        /* تحميل المود */
-        let savedMode = localStorage.getItem("mode") || "dark";
-        document.body.classList.add(savedMode);
-
-        /* 🎴 render */
-        function render() {
-
-            let searchValue = document.getElementById("search").value.toLowerCase();
-            let container = document.getElementById("container");
-
-            container.innerHTML = "";
-
-            courses
-                .filter(c =>
-                    c.name.toLowerCase().includes(searchValue) ||
-                    c.instructor.toLowerCase().includes(searchValue)
-                )
-                .forEach((c, i) => {
-
-                    container.innerHTML += `
-<div class="card">
-  <img src="${c.image}">
-  <div class="card-body">
-    <h3>${c.name}</h3>
-    <p>${c.instructor}</p>
-    <p>${c.hours} hours</p>
-
-    <button onclick="edit(${i})">Edit</button>
-    <button onclick="del(${i})">Delete</button>
-  </div>
-</div>
-`;
-
-                });
-        }
-
-        function del(i) {
-            courses.splice(i, 1);
-            localStorage.setItem("courses", JSON.stringify(courses));
-            render();
-        }
-
-        function edit(i) {
-            let c = courses[i];
-            c.name = prompt("Name", c.name) || c.name;
-            c.instructor = prompt("Instructor", c.instructor) || c.instructor;
-            c.hours = prompt("Hours", c.hours) || c.hours;
-            c.image = prompt("Image", c.image) || c.image;
-
-            localStorage.setItem("courses", JSON.stringify(courses));
-            render();
-        }
-
-        document.getElementById("search").addEventListener("input", render);
-
-        render();
-
-    </script>
-
+    const requests = JSON.parse(localStorage.getItem("driveRequests") || "[]");
+    const requestsBox = document.getElementById("requestsBox");
+    requestsBox.innerHTML = requests.length
+      ? `<ul>${requests.map(r => `<li><strong>${r.fullName}</strong> طلب تجربة ${r.model} بتاريخ ${r.date} - ${r.phone}</li>`).join("")}</ul>`
+      : "<p>لا توجد طلبات حتى الآن.</p>";
+  </script>
 </body>
 
 </html>

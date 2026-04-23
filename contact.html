@@ -1,26 +1,122 @@
 <!DOCTYPE html>
-<html>
+<html lang="ar" dir="rtl">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Contact</title>
-    <style>
-        body {
-            background: #0f172a;
-            color: white;
-            text-align: center;
-            font-family: sans-serif;
-            padding: 50px
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تواصل معنا / تسجيل دخول</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">📞 AutoVista Support</div>
+      <nav>
+        <a href="index.html">الرئيسية</a>
+        <a href="courses.html">الموديلات</a>
+        <a href="add.html">طلب تجربة قيادة</a>
+        <a href="contact.html" aria-current="page">تواصل / تسجيل دخول</a>
+        <button class="btn" id="themeToggle" type="button"></button>
+        <button class="btn" id="layoutToggle" type="button"></button>
+      </nav>
+    </div>
+  </header>
 
-    <h1>Contact Us</h1>
-    <p>Email: support@courses.com</p>
-    <p>Phone: 01000000000</p>
+  <main>
+    <section class="two-col">
+      <article>
+        <h1>تواصل معنا</h1>
+        <p>يمكنك إرسال استفسارك وسيتم حفظ المسودة في SessionStorage أثناء الكتابة.</p>
+        <form id="contactForm" novalidate>
+          <label>الاسم <input name="name" id="cName" /></label>
+          <label>البريد <input name="email" id="cEmail" /></label>
+          <label>الرسالة <textarea name="message" id="cMsg" rows="5"></textarea></label>
+          <p class="error" id="contactError"></p>
+          <p class="success" id="contactSuccess"></p>
+          <button class="btn primary" type="submit">إرسال</button>
+        </form>
+      </article>
 
+      <article>
+        <h2>تسجيل دخول سريع (مثال تعليمي)</h2>
+        <form id="loginForm" novalidate>
+          <label>اسم المستخدم <input name="user" /></label>
+          <label>كلمة المرور <input name="pass" type="password" /></label>
+          <p class="error" id="loginError"></p>
+          <p class="success" id="loginSuccess"></p>
+          <button class="btn" type="submit">دخول</button>
+        </form>
+        <hr>
+        <p id="sessionStatus"></p>
+      </article>
+    </section>
+  </main>
+
+  <footer><p>البريد: support@autovista.example | الهاتف: +20 100 000 0000</p></footer>
+
+  <script src="app.js"></script>
+  <script>
+    const contactForm = document.getElementById("contactForm");
+    const cName = document.getElementById("cName");
+    const cEmail = document.getElementById("cEmail");
+    const cMsg = document.getElementById("cMsg");
+
+    function saveDraft() {
+      sessionStorage.setItem("contactDraft", JSON.stringify({name: cName.value, email: cEmail.value, message: cMsg.value}));
+    }
+
+    [cName, cEmail, cMsg].forEach(el => el.addEventListener("input", saveDraft));
+
+    const draft = JSON.parse(sessionStorage.getItem("contactDraft") || "null");
+    if (draft) {
+      cName.value = draft.name || "";
+      cEmail.value = draft.email || "";
+      cMsg.value = draft.message || "";
+    }
+
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const error = document.getElementById("contactError");
+      const success = document.getElementById("contactSuccess");
+      error.textContent = "";
+      success.textContent = "";
+
+      if (cName.value.trim().length < 3) { error.textContent = "الاسم قصير جدًا."; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cEmail.value.trim())) { error.textContent = "البريد غير صالح."; return; }
+      if (cMsg.value.trim().length < 15) { error.textContent = "الرسالة يجب أن تكون 15 حرفًا على الأقل."; return; }
+
+      const msgs = JSON.parse(localStorage.getItem("contactMessages") || "[]");
+      msgs.push({ name: cName.value.trim(), email: cEmail.value.trim(), message: cMsg.value.trim(), createdAt: new Date().toISOString() });
+      localStorage.setItem("contactMessages", JSON.stringify(msgs));
+      sessionStorage.removeItem("contactDraft");
+      contactForm.reset();
+      success.textContent = "تم إرسال رسالتك بنجاح.";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target).entries());
+      const le = document.getElementById("loginError");
+      const ls = document.getElementById("loginSuccess");
+      le.textContent = ""; ls.textContent = "";
+
+      if (data.user.trim().length < 4 || data.pass.length < 6) {
+        le.textContent = "اسم المستخدم 4 أحرف على الأقل وكلمة المرور 6 أحرف.";
+        return;
+      }
+      sessionStorage.setItem("loggedUser", data.user.trim());
+      ls.textContent = "تم تسجيل الدخول (جلسة حالية فقط).";
+      refreshSessionStatus();
+      e.target.reset();
+    });
+
+    function refreshSessionStatus() {
+      const user = sessionStorage.getItem("loggedUser");
+      document.getElementById("sessionStatus").textContent = user ? `المستخدم الحالي في الجلسة: ${user}` : "لا يوجد مستخدم مسجل حاليًا.";
+    }
+    refreshSessionStatus();
+  </script>
 </body>
 
 </html>
