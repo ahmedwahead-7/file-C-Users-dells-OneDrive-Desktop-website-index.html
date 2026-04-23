@@ -1,64 +1,173 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Home</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: 'Segoe UI';
-            background: linear-gradient(135deg, #081449, #081449);
-            color: #e2e8f0
-        }
-
-        header {
-            background: #1e293b;
-            padding: 20px;
-            text-align: center
-        }
-
-        nav a {
-            color: white;
-            margin: 10px;
-            text-decoration: none
-        }
-
-        nav a:hover {
-            color: #22d3ee
-        }
-
-        .container {
-            padding: 40px;
-            text-align: center
-        }
-
-        .card {
-            background: #1e293b;
-            padding: 30px;
-            border-radius: 15px
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض السيارات | الصفحة الرئيسية</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .timeline { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .timeline article { background: var(--surface-2); border-radius: 10px; padding: 10px; }
+    @media (max-width: 800px) { .timeline { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .timeline { grid-template-columns: 1fr; } }
+  </style>
 </head>
 
 <body>
-    <header>
-        <h1>📚 Personal Course Organizer</h1>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="courses.html">My Courses</a>
-            <a href="add.html">Add Course</a>
-            <a href="contact.html">Contact</a>
-        </nav>
-    </header>
-     <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3" 
-     style="width:100%;height:350px;object-fit:cover;">
-    <div class="container">
-        <div class="card">
-            <h2>Welcome 🚀</h2>
-            <p>Organize your courses</p>
-        </div>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">🚗 AutoVista Showroom</div>
+      <nav>
+        <a href="index.html" aria-current="page">الرئيسية</a>
+        <a href="courses.html">الموديلات</a>
+        <a href="add.html">طلب تجربة قيادة</a>
+        <a href="contact.html">تواصل / تسجيل دخول</a>
+        <button class="btn" id="themeToggle" type="button"></button>
+        <button class="btn" id="layoutToggle" type="button"></button>
+      </nav>
     </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <article>
+        <h1>معرض سيارات متكامل وواقعي</h1>
+        <p>ابحث عن أحدث الموديلات، قارن المواصفات، احجز تجربة قيادة، وحمّل الكتالوجات الرسمية. كل ذلك ضمن تجربة احترافية تدعم الثيمات والحفظ التلقائي.</p>
+        <div class="kpi-grid">
+          <div class="kpi"><strong>+120</strong><br>موديل متاح</div>
+          <div class="kpi"><strong>24/7</strong><br>خدمة العملاء</div>
+          <div class="kpi"><strong>8</strong><br>تقسيمات متقدمة</div>
+        </div>
+      </article>
+      <img src="https://images.unsplash.com/photo-1493238792000-8113da705763?q=80&w=1400&auto=format&fit=crop" alt="قاعة عرض سيارات حديثة" />
+    </section>
+
+    <section>
+      <h2>بحث متقدم عن الموديلات</h2>
+      <p>فلترة بالاسم، النوع، الوقود، ونطاق السعر. آخر عملية بحث يتم حفظها في <strong>SessionStorage</strong>.</p>
+      <div class="controls">
+        <input id="searchText" placeholder="ابحث بالاسم..." />
+        <select id="searchType"><option value="">كل الأنواع</option><option>SUV</option><option>Sedan</option><option>Sport</option><option>Hatchback</option><option>Pickup</option></select>
+        <select id="searchFuel"><option value="">كل أنواع الوقود</option><option>Electric</option><option>Hybrid</option><option>Petrol</option><option>Diesel</option></select>
+        <input id="maxPrice" type="number" placeholder="أقصى سعر $" />
+      </div>
+      <div class="model-grid" id="homeModelGrid"></div>
+    </section>
+
+    <section class="table-wrap">
+      <h2>جدول مقارنة متقدم</h2>
+      <table>
+        <caption>مقارنة فئات 2026</caption>
+        <thead>
+          <tr>
+            <th rowspan="2">الفئة</th>
+            <th colspan="2">الأداء</th>
+            <th colspan="2">الاستهلاك / المدى</th>
+            <th rowspan="2">السعر الابتدائي</th>
+          </tr>
+          <tr>
+            <th>القوة (HP)</th>
+            <th>0-100 كم/س</th>
+            <th>كم/لتر</th>
+            <th>مدى كهربائي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>SUV Premium</td><td>410</td><td>5.2 ث</td><td>13.5</td><td>480 كم</td><td>$50,900</td></tr>
+          <tr><td>Sedan Electric</td><td>280</td><td>6.1 ث</td><td>-</td><td>520 كم</td><td>$42,900</td></tr>
+          <tr><td>Sport EV</td><td>540</td><td>3.8 ث</td><td>-</td><td>460 كم</td><td>$74,900</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="two-col">
+      <article class="map-holder">
+        <h2>خريطة تفاعلية (Image Map)</h2>
+        <p>اضغط على أي منطقة لفتح قسم مناسب.</p>
+        <img src="https://images.unsplash.com/photo-1504215680853-026ed2a45def?q=80&w=1200&auto=format&fit=crop" alt="سيارة في صالة عرض" usemap="#carAreas" />
+        <map name="carAreas">
+          <area shape="rect" coords="50,40,300,220" href="courses.html" alt="الموديلات" />
+          <area shape="rect" coords="320,40,620,220" href="add.html" alt="طلب تجربة" />
+          <area shape="rect" coords="640,40,900,220" href="contact.html" alt="التواصل" />
+        </map>
+      </article>
+      <article>
+        <h2>كتالوج تفاعلي عبر IFrame</h2>
+        <iframe src="https://www.youtube.com/embed/fb7fJ_6Bf3U" title="عرض سيارات"></iframe>
+      </article>
+    </section>
+
+    <section class="media-grid">
+      <article>
+        <h2>فيديو توضيحي</h2>
+        <video controls poster="https://images.unsplash.com/photo-1583121274602-3e2820c69888?q=80&w=1200&auto=format&fit=crop">
+          <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
+        </video>
+      </article>
+      <article>
+        <h2>رسالة صوتية من المدير</h2>
+        <p>استمع لرسالة تعريفية بالخدمات المميزة.</p>
+        <audio controls>
+          <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" type="audio/mp3" />
+        </audio>
+      </article>
+    </section>
+
+    <section>
+      <h2>مراحل شراء السيارة</h2>
+      <div class="timeline">
+        <article><h3>1) اختيار</h3><p>قارن الموديلات والمواصفات التفصيلية.</p></article>
+        <article><h3>2) تجربة</h3><p>احجز Drive Test في أقرب فرع.</p></article>
+        <article><h3>3) تمويل</h3><p>احصل على خطة تمويل مرنة.</p></article>
+        <article><h3>4) تسليم</h3><p>استلام السيارة خلال 72 ساعة.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 AutoVista — أيقونات: 🚗 ⚙️ 🧭 📄 🎧</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    const grid = document.getElementById("homeModelGrid");
+    const searchText = document.getElementById("searchText");
+    const searchType = document.getElementById("searchType");
+    const searchFuel = document.getElementById("searchFuel");
+    const maxPrice = document.getElementById("maxPrice");
+
+    function renderHomeModels() {
+      const models = getModels();
+      const q = searchText.value.trim().toLowerCase();
+      const type = searchType.value;
+      const fuel = searchFuel.value;
+      const max = Number(maxPrice.value || Infinity);
+
+      sessionStorage.setItem("lastHomeFilter", JSON.stringify({ q, type, fuel, maxPrice: maxPrice.value }));
+
+      grid.innerHTML = "";
+      models.filter(m =>
+        m.name.toLowerCase().includes(q) &&
+        (!type || m.type === type) &&
+        (!fuel || m.fuel === fuel) &&
+        m.price <= max
+      ).forEach(m => {
+        grid.innerHTML += `<article class="model-card"><img src="${m.img}" alt="${m.name}"><div class="body"><span class="badge">${m.type}</span><h3>${m.name}</h3><p>الوقود: ${m.fuel} | القوة: ${m.hp} HP</p><p>السعر: $${m.price.toLocaleString()}</p><a class="btn primary" href="add.html">احجز تجربة قيادة</a></div></article>`;
+      });
+    }
+
+    [searchText, searchType, searchFuel, maxPrice].forEach(el => el.addEventListener("input", renderHomeModels));
+
+    const saved = JSON.parse(sessionStorage.getItem("lastHomeFilter") || "null");
+    if (saved) {
+      searchText.value = saved.q || "";
+      searchType.value = saved.type || "";
+      searchFuel.value = saved.fuel || "";
+      maxPrice.value = saved.maxPrice || "";
+    }
+    renderHomeModels();
+  </script>
 </body>
 
 </html>
